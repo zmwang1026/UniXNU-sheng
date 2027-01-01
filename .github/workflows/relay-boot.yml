@@ -39,15 +39,19 @@ jobs:
           echo "aacb778e52d924266e03f88b8b6374c2a3e67a17a607f6141fd228678a217d9b  $BOOT" | sha256sum -c -
           MANIFEST=$(find relay -type f -name 'package.manifest.json' -print -quit)
           test -n "$MANIFEST"
-          mkdir publish
+          mkdir -p publish/chunks
           cd publish
           git init -q
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -q -b artifact-relay-dual-v1.1.2
-          cp "../$BOOT" boot-12gb.img
+          # Keep each public CDN object below 20 MB. These are transport
+          # fragments, not executable images; verification is of the
+          # concatenated boot-12gb.img against the package-log SHA-256.
+          split -b 8M -d -a 3 "../$BOOT" chunks/boot-12gb.img.part-
+          (cd chunks && sha256sum boot-12gb.img.part-* > SHA256SUMS)
           cp "../$MANIFEST" package.manifest.json
-          printf '%s  %s\n' aacb778e52d924266e03f88b8b6374c2a3e67a17a607f6141fd228678a217d9b boot-12gb.img > SHA256SUMS
+          printf '%s  %s\n' aacb778e52d924266e03f88b8b6374c2a3e67a17a607f6141fd228678a217d9b boot-12gb.img > BOOT.sha256
           cat > PROVENANCE.txt <<'EOF'
           Transport branch only. boot-12gb.img is the byte-identical image from
           UniXNU-sheng v1.1.2 (d08f67e108e3a123ad42b42c308fbc417da20951) plus
@@ -62,6 +66,6 @@ jobs:
           cat > BUILD-RUN.json <<'EOF'
           {"repository":"zmwang1026/UniXNU-sheng","workflow":"package.yml","run_id":53164593844,"artifact_id":18413132677,"head_branch":"sheng-dual-v1.1.2","head_sha":"f4c48c1926da9e572b3cb653d837dccf9038a688","base_tag":"v1.1.2","base_commit":"d08f67e108e3a123ad42b42c308fbc417da20951","os":"macos","page_size":"16k","ram":"12gb","init_data":true,"data_size_gib":"106","boot_file":"boot-12gb.img","boot_sha256":"aacb778e52d924266e03f88b8b6374c2a3e67a17a607f6141fd228678a217d9b"}
           EOF
-          git add boot-12gb.img package.manifest.json SHA256SUMS PROVENANCE.txt BUILD-RUN.json
-          git commit -q -m 'Relay verified boot-12gb.img from dual-build run 53164593844'
+          git add chunks package.manifest.json BOOT.sha256 PROVENANCE.txt BUILD-RUN.json
+          git commit -q -m 'Relay verified boot-12gb.img as transport fragments from build 53164593844'
           git push --force "https://x-access-token:${GH_TOKEN}@github.com/zmwang1026/UniXNU-sheng.git" HEAD:refs/heads/artifact-relay-dual-v1.1.2
