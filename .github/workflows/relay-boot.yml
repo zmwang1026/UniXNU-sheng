@@ -29,6 +29,8 @@ jobs:
 
       - name: Verify and publish boot image on delivery branch
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           find relay -type f -printf '%p %s bytes\n'
@@ -62,4 +64,4 @@ jobs:
           EOF
           git add boot-12gb.img package.manifest.json SHA256SUMS PROVENANCE.txt BUILD-RUN.json
           git commit -q -m 'Relay verified boot-12gb.img from dual-build run 53164593844'
-          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/zmwang1026/UniXNU-sheng.git" HEAD:refs/heads/artifact-relay-dual-v1.1.2
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/zmwang1026/UniXNU-sheng.git" HEAD:refs/heads/artifact-relay-dual-v1.1.2
