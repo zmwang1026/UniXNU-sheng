@@ -1,0 +1,9 @@
+Transport branch only. boot-12gb.img is the byte-identical image from
+UniXNU-sheng v1.1.2 (d08f67e108e3a123ad42b42c308fbc417da20951) plus
+the single unixnu root-selector patch in commit
+f4c48c1926da9e572b3cb653d837dccf9038a688 on branch sheng-dual-v1.1.2.
+Built by GitHub Actions run 53179911327, artifact 18418482877
+(images-macos-16k-12gb), inputs os=macos page_size=16k ram=12gb
+init_data=true data_size_gib=106.
+Echo the SHA-256 from the Actions package log:
+89ad91c75e3f7bb3d7246d9ef750aa3c8368776a2ae0d1a867705e3af086d4d5
