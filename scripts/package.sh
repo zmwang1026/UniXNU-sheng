@@ -317,7 +317,22 @@ PY
   fi
 }
 
+# Dual boot: require the separate unixnu partition, never fall back to Android.
+python3 - "$DEVICE/drivers/ShengUfs/RootLayout.h" <<'PY'
+from pathlib import Path
+import sys
+header = Path(sys.argv[1])
+source = header.read_text()
+old = 'static const char wanted[] = "userdata";'
+new = 'static const char wanted[] = "unixnu";'
+if source.count(old) == 1:
+    header.write_text(source.replace(old, new).replace('userdata partition', 'unixnu partition'))
+elif source.count(new) != 1:
+    raise SystemExit('Unexpected ShengUfs root selector')
+PY
+
 run_unixnu "${RELEASE_ARGS[@]}"
+grep -Fq 'static const char wanted[] = "unixnu";' "$DEVICE/drivers/ShengUfs/RootLayout.h"
 
 # Resolve active work directory and emit explicit boot-<ram>gb.img target(s).
 CONFIG_DIR_NAME="${DEFCONFIG_OVERRIDE%_defconfig}"
